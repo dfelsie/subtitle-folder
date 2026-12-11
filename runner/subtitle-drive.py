@@ -252,6 +252,8 @@ class Runner:
                 atomic_write(self.state / 'manifest.json', json.dumps(found).encode())
                 self.scan_existing_srts = existing_srts
                 return found
+            except PermissionError:
+                raise  # Changing folder permissions requires user action.
             except OSError as error:
                 self.invalidate_volume_cache()
                 self.log(f'Scan interrupted: {error}; retrying in 10 seconds.')
@@ -707,7 +709,7 @@ class Runner:
         self.ensure_runtime()
         self._stop_preparation.clear()
         workers = self.args.workers
-        self.log(f'Scanning volume {self.uuid}; {workers} worker(s); FluidAudio Parakeet v2 on Neural Engine.')
+        self.log(f'Scanning volume with {workers} worker(s); FluidAudio Parakeet v2 on Neural Engine.')
         excluded = {name.casefold() for name in self.args.exclude_dir}
         self.log(f'Excluded directory names: {", ".join(sorted(excluded)) or "none"}')
         if getattr(self.args, 'exclude_list', []):

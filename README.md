@@ -1,14 +1,16 @@
 # Subtitle Folder
 
-Subtitle Folder is a native macOS app and command-line tool that turns a folder of English-language videos into timestamped `.srt` files. It runs speech recognition locally on Apple silicon. Stop a batch and pick it up later, or rerun it over a folder that already contains subtitles.
+Choose a folder of English-language videos and Subtitle Folder creates a timed subtitle file (`.srt`) beside each video. Speech recognition runs on your Mac. You can stop a batch, reconnect a drive, and resume while preserving existing subtitles.
+
+The batch engine behind the app logged **111,255 subtitle saves across four real batches**. You can run it from the native macOS app or the command line.
 
 [![Play the Subtitle Folder demo](demo/preview.png)](demo/subtitle-folder-demo.mp4)
 
-[Watch the demo](demo/subtitle-folder-demo.mp4). It follows a real terminal run that stops partway through nine sample videos, resumes with the same state, and plays one of the generated subtitles over the original sample.
+[Watch the demo](demo/subtitle-folder-demo.mp4). In 31 seconds, see a batch stop after one video, resume on the remaining eight, and play a clip with its generated subtitles.
 
 ## Benchmarks
 
-**3.05× faster than my previous Parakeet MLX setup** on five English videos totaling about 100 minutes of audio. I tested the same pre-extracted 16 kHz mono WAVs on an M3 Max.
+On an M3 Max, the app’s FluidAudio worker processed about **100 minutes of English audio in 19.30 seconds**. The previous Parakeet MLX setup averaged **58.79 seconds** on the same five recordings, giving the selected configuration **3.05× the throughput**.
 
 | Recognition configuration | Workers | Wall time | Speed vs. MLX baseline |
 | --- | ---: | ---: | ---: |
@@ -18,9 +20,13 @@ Subtitle Folder is a native macOS app and command-line tool that turns a folder 
 | Phonon-2 via FluidAudio | 1 | 21.70 s | 2.71× |
 | **Parakeet TDT 0.6B v2 via FluidAudio (used by Subtitle Folder)** | **1** | **19.30 s** | **3.05×** |
 
-The MLX baseline is the mean of two runs, with 120-second chunks and 15 seconds of overlap. Each FluidAudio configuration ran once. Timings include cached model loading, recognition, and writes to each backend’s native output format. Audio extraction, model downloads, and FluidAudio’s separate SRT formatting step were outside the timed window. The results apply to these model and worker configurations and measure runtime. [Parakeet MLX](https://github.com/senstella/parakeet-mlx) · [FluidAudio](https://github.com/FluidInference/FluidAudio)
+<details>
+<summary>How the timings were measured</summary>
 
-- **111,255 SRT saves** logged across four real batches with the runner that became Subtitle Folder. The count treats copies of a video at different paths as separate saves.
+All configurations used the same pre-extracted 16 kHz mono WAV files. The MLX baseline is the mean of two runs, with 120-second chunks and 15 seconds of overlap. Each FluidAudio configuration ran once. Timings include cached model loading, recognition, and writes to each backend’s native output format. Audio extraction, model downloads, and FluidAudio’s separate SRT formatting step were outside the timed window. The results apply to these model and worker configurations and measure runtime. [Parakeet MLX](https://github.com/senstella/parakeet-mlx) · [FluidAudio](https://github.com/FluidInference/FluidAudio)
+
+</details>
+
 - **94-minute video to SRT in 16.6 seconds** in one end-to-end batch run with the model cached.
 - **43% less wall time with byte-identical SRTs** in a separate benchmark on 60 short files. Two workers with one-file-ahead extraction took **4.49 seconds** on average, down from **7.84 seconds** with one worker. Each configuration ran three times with warmed inputs and initialized models.
 
@@ -64,7 +70,7 @@ The state folder holds the manifest, the run log, and completion and failure rec
 | [SRT formatter](runner/subtitle_format.py) | Converts word timings to readable cues with ordered, non-overlapping timestamps |
 
 - **Resume after interruption.** Completed files are skipped, and cached SRT results can be published after a restart. Local state is tied to the selected folder and its volume.
-- **Preserve existing subtitles.** The runner checks the source before publication and uses an atomic no-overwrite write. Two media files with the same basename share one subtitle destination.
+- **Preserve existing subtitles.** The runner checks the source before publication and uses an atomic no-overwrite write. Two media files with the same basename in the same folder share one subtitle destination.
 - **Overlap extraction and recognition.** Each worker can prepare the next file while the current file is being transcribed.
 
 The project code covers the macOS interface, worker integration, batch orchestration, and subtitle formatting. The speech model is NVIDIA Parakeet TDT 0.6B v2. FluidAudio provides the Swift inference library and the Core ML model conversion. [FluidAudio](https://github.com/FluidInference/FluidAudio) · [Core ML model card](https://huggingface.co/FluidInference/parakeet-tdt-0.6b-v2-coreml)
