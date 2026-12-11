@@ -4,9 +4,9 @@ Choose a folder of English-language videos and Subtitle Folder creates a timed s
 
 The batch engine behind the app logged **111,255 subtitle saves across four real batches**. You can run it from the native macOS app or the command line.
 
-[![Play the Subtitle Folder demo](demo/preview.png)](demo/subtitle-folder-demo.mp4)
+![Animated demo showing Subtitle Folder stopping a batch, resuming it, and displaying generated subtitles](demo/subtitle-folder-demo.gif)
 
-[Watch the demo](demo/subtitle-folder-demo.mp4). In 31 seconds, see a batch stop after one video, resume on the remaining eight, and play a clip with its generated subtitles.
+The 31-second preview shows a batch stop after one video, resume on the remaining eight, and display the generated subtitles. [Download the full MP4 with audio](https://github.com/dfelsie/subtitle-folder/raw/refs/heads/main/demo/subtitle-folder-demo.mp4).
 
 ## Benchmarks
 
