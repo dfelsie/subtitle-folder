@@ -6,6 +6,24 @@ Subtitle Folder is a native macOS app and command-line tool that turns a folder 
 
 [Watch the demo](demo/subtitle-folder-demo.mp4). It follows a real terminal run that stops partway through nine sample videos, resumes with the same state, and plays one of the generated subtitles over the original sample.
 
+## Benchmarks
+
+**3.05× faster than my previous Parakeet MLX setup** on five English videos totaling about 100 minutes of audio. I tested the same pre-extracted 16 kHz mono WAVs on an M3 Max.
+
+| Recognition configuration | Workers | Wall time | Speed vs. MLX baseline |
+| --- | ---: | ---: | ---: |
+| Parakeet TDT 0.6B v3 via Parakeet MLX | 3 | 58.79 s | 1.00× |
+| Parakeet TDT 0.6B v3 via FluidAudio | 1 | 25.84 s | 2.28× |
+| Parakeet TDT 0.6B v3 via FluidAudio | 3 | 23.69 s | 2.48× |
+| Phonon-2 via FluidAudio | 1 | 21.70 s | 2.71× |
+| **Parakeet TDT 0.6B v2 via FluidAudio (used by Subtitle Folder)** | **1** | **19.30 s** | **3.05×** |
+
+The MLX baseline is the mean of two runs, with 120-second chunks and 15 seconds of overlap. Each FluidAudio configuration ran once. Timings include cached model loading, recognition, and writes to each backend’s native output format. Audio extraction, model downloads, and FluidAudio’s separate SRT formatting step were outside the timed window. The results apply to these model and worker configurations and measure runtime. [Parakeet MLX](https://github.com/senstella/parakeet-mlx) · [FluidAudio](https://github.com/FluidInference/FluidAudio)
+
+- **111,255 SRT saves** logged across four real batches with the runner that became Subtitle Folder. The count treats copies of a video at different paths as separate saves.
+- **94-minute video to SRT in 16.6 seconds** in one end-to-end batch run with the model cached.
+- **43% less wall time with byte-identical SRTs** in a separate benchmark on 60 short files. Two workers with one-file-ahead extraction took **4.49 seconds** on average, down from **7.84 seconds** with one worker. Each configuration ran three times with warmed inputs and initialized models.
+
 ## Build and run
 
 Requires an Apple silicon Mac with macOS 15 or newer, Swift 6.2 or newer, Python 3.9 or newer, and FFmpeg (including `ffprobe`). A first-time setup needs network access to fetch the Swift dependency and Parakeet model. Media stays local during transcription. The runner reserves 20 GiB of free space by default for local audio staging. The destination volume must support hard links (for example, APFS).
