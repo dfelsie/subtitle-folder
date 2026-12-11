@@ -1,0 +1,18 @@
+#!/bin/bash
+set -euo pipefail
+runner_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+worker="$runner_dir/fluid-subtitle-worker"
+if [[ "${1:-}" == "--setup-model" ]]; then
+    if [[ $# -ne 1 ]]; then
+        echo 'Usage: subtitle-folder --setup-model' >&2
+        exit 2
+    fi
+    if [[ ! -x "$worker" ]]; then
+        echo 'Missing recognition worker. Run scripts/build.sh first.' >&2
+        exit 1
+    fi
+    models="${SUBTITLE_MODELS_DIR:-$HOME/Library/Application Support/Subtitle Folder/Models}"
+    mkdir -p -- "$models"
+    exec "$worker" "$models" </dev/null
+fi
+exec python3 -B "$runner_dir/subtitle-drive.py" "$@"

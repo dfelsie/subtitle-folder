@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+dist/
+__pycache__/
+*.pyc
+*.log
+.env
+.env.*
+runner/fluid-subtitle-worker
